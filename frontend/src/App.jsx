@@ -39,6 +39,9 @@ function EmployeeDashboard({ session, onLogout }) {
     [employees],
   );
 
+  if (department && !departments.includes(department)) {
+    setDepartment('');
+  }
   const activeDepartment = departments.includes(department) ? department : '';
 
   const filteredEmployees = useMemo(() => {
