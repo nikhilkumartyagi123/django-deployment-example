@@ -55,6 +55,10 @@ namespace EmployeeApi.Migrations
                     b.Property<double>("Salary")
                         .HasColumnType("REAL");
 
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")

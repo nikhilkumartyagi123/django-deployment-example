@@ -49,7 +49,7 @@ function App() {
 
   const handleSave = async (values) => {
     if (formState?.employee) {
-      await updateEmployee(formState.employee.id, values);
+      await updateEmployee(formState.employee.id, { ...values, version: formState.employee.version });
     } else {
       await createEmployee(values);
     }

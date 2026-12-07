@@ -30,6 +30,7 @@ public class EmployeesController(EmployeeDbContext context) : ControllerBase
     public async Task<ActionResult<Employee>> CreateEmployee(Employee employee)
     {
         employee.Id = 0;
+        employee.Version = Guid.NewGuid();
         if (await EmailInUse(employee.Email, null))
         {
             return Conflict(new { message = "An employee with this email already exists." });
@@ -59,8 +60,20 @@ public class EmployeesController(EmployeeDbContext context) : ControllerBase
             return Conflict(new { message = "An employee with this email already exists." });
         }
 
-        context.Entry(existing).CurrentValues.SetValues(employee);
-        await context.SaveChangesAsync();
+        var entry = context.Entry(existing);
+        entry.CurrentValues.SetValues(employee);
+        entry.Property(e => e.Version).OriginalValue = employee.Version;
+        existing.Version = Guid.NewGuid();
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new { message = "This employee was changed by someone else. Reload and try again." });
+        }
+
         return NoContent();
     }
 

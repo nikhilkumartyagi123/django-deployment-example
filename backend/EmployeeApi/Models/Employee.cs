@@ -27,4 +27,7 @@ public class Employee
 
     [JsonRequired]
     public DateTime HireDate { get; set; }
+
+    [ConcurrencyCheck]
+    public Guid Version { get; set; }
 }
