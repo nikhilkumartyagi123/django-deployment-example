@@ -36,14 +36,16 @@ function App() {
     [employees],
   );
 
+  const activeDepartment = departments.includes(department) ? department : '';
+
   const filteredEmployees = useMemo(() => {
     const term = search.trim().toLowerCase();
     return employees.filter((e) => {
       const matchesName = !term || `${e.firstName} ${e.lastName}`.toLowerCase().includes(term);
-      const matchesDepartment = !department || e.department === department;
+      const matchesDepartment = !activeDepartment || e.department === activeDepartment;
       return matchesName && matchesDepartment;
     });
-  }, [employees, search, department]);
+  }, [employees, search, activeDepartment]);
 
   const handleSave = async (values) => {
     if (formState?.employee) {
@@ -73,7 +75,7 @@ function App() {
       <SearchFilter
         search={search}
         onSearchChange={setSearch}
-        department={department}
+        department={activeDepartment}
         onDepartmentChange={setDepartment}
         departments={departments}
       />
