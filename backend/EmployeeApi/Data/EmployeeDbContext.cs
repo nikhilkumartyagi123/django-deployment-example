@@ -11,6 +11,7 @@ public class EmployeeDbContext(DbContextOptions<EmployeeDbContext> options) : Db
     {
         modelBuilder.Entity<Employee>(entity =>
         {
+            entity.Property(e => e.Email).UseCollation("NOCASE");
             entity.HasIndex(e => e.Email).IsUnique();
             entity.Property(e => e.Salary).HasConversion<double>();
         });
