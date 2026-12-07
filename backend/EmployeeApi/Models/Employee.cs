@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace EmployeeApi.Models;
 
@@ -21,8 +22,9 @@ public class Employee
     [Required, MaxLength(100)]
     public string Position { get; set; } = string.Empty;
 
-    [Range(0, double.MaxValue)]
+    [JsonRequired, Range(0, double.MaxValue)]
     public decimal Salary { get; set; }
 
+    [JsonRequired]
     public DateTime HireDate { get; set; }
 }
