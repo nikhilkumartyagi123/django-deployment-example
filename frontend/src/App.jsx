@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { logout } from './api/auth';
+import { getSession, onUnauthorized } from './api/client';
 import { createEmployee, deleteEmployee, getEmployees, updateEmployee } from './api/employees';
+import AuthForm from './components/AuthForm';
 import DeleteConfirmation from './components/DeleteConfirmation';
 import EmployeeForm from './components/EmployeeForm';
 import EmployeeList from './components/EmployeeList';
 import SearchFilter from './components/SearchFilter';
 import './App.css';
 
-function App() {
+function EmployeeDashboard({ session, onLogout }) {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -67,9 +70,15 @@ function App() {
     <div className="container">
       <header className="header">
         <h1>Employee Management</h1>
-        <button type="button" onClick={() => setFormState({ employee: null })}>
-          + Add Employee
-        </button>
+        <div className="header-actions">
+          <span className="user-email">{session.email}</span>
+          <button type="button" onClick={() => setFormState({ employee: null })}>
+            + Add Employee
+          </button>
+          <button type="button" className="secondary" onClick={onLogout}>
+            Sign Out
+          </button>
+        </div>
       </header>
 
       <SearchFilter
@@ -100,6 +109,26 @@ function App() {
       )}
     </div>
   );
+}
+
+function App() {
+  const [session, setSession] = useState(getSession);
+
+  useEffect(() => {
+    onUnauthorized(() => setSession(null));
+    return () => onUnauthorized(null);
+  }, []);
+
+  const handleLogout = () => {
+    logout();
+    setSession(null);
+  };
+
+  if (!session) {
+    return <AuthForm onAuthenticated={setSession} />;
+  }
+
+  return <EmployeeDashboard session={session} onLogout={handleLogout} />;
 }
 
 export default App;

@@ -1,11 +1,13 @@
 using EmployeeApi.Data;
 using EmployeeApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeApi.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class EmployeesController(EmployeeDbContext context) : ControllerBase
 {
