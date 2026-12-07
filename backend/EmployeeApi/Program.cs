@@ -11,7 +11,12 @@ builder.Services.AddDbContext<EmployeeDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("EmployeeDb")));
 
 builder.Services.AddAuthorization();
-builder.Services.AddIdentityApiEndpoints<IdentityUser>()
+builder.Services.AddIdentityApiEndpoints<IdentityUser>(options =>
+    {
+        // MapIdentityApi uses the email as the username, so allow any character a valid email can contain.
+        options.User.AllowedUserNameCharacters = string.Empty;
+        options.User.RequireUniqueEmail = true;
+    })
     .AddEntityFrameworkStores<EmployeeDbContext>();
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
